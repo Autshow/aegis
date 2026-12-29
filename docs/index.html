@@ -232,7 +232,7 @@
         <p class="note">Want to self-host today? <a href="https://github.com/Autshow/aegis" target="_blank" rel="noopener" style="color:var(--accent)">Get the free community code on GitHub</a>.</p>
       </div>
       <div>
-        <div id="joined" class="joined" hidden style="margin-bottom:14px">Almost there — your email app should open with the message ready. Press send and we'll add you to the list.</div>
+        <div id="joined" class="joined" hidden style="margin-bottom:14px">Gmail compose opened in a new tab — press Send and we'll add you to the list. Using another mail app? Email <a href="mailto:autoshow.agency@gmail.com" style="color:var(--accent)">autoshow.agency@gmail.com</a>.</div>
         <form id="waitForm" class="wait">
           <label>Work email
             <input id="wemail" type="email" name="email" required placeholder="you@company.com" autocomplete="email">
@@ -248,8 +248,8 @@
           <label>Anything we should know? (optional)
             <textarea id="wmsg" name="message" placeholder="Team size, use case, questions..."></textarea>
           </label>
-          <button class="btn primary" type="submit">Email us to join the waitlist</button>
-          <div class="note" style="margin-top:0">Opens your email app with a pre-filled message to <a href="mailto:autoshow.agency@gmail.com" style="color:var(--accent)">autoshow.agency@gmail.com</a>. No accounts, no tracking.</div>
+          <button class="btn primary" type="submit">Continue with Gmail</button>
+          <div class="note" style="margin-top:0">Opens a Gmail compose window with your message pre-filled to <a href="mailto:autoshow.agency@gmail.com" style="color:var(--accent)">autoshow.agency@gmail.com</a>. No accounts, no tracking.</div>
         </form>
       </div>
     </div>
@@ -279,8 +279,12 @@
       if (!email) return;
       var subject = 'Aegis waitlist — ' + plan;
       var body = 'Email: ' + email + '\nPlan: ' + plan + (msg ? '\n\n' + msg : '');
-      window.location.href = 'mailto:autoshow.agency@gmail.com?subject=' +
-        encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      var gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' +
+        encodeURIComponent('autoshow.agency@gmail.com') +
+        '&su=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(body);
+      var opened = window.open(gmailUrl, '_blank', 'noopener');
+      if (!opened) window.location.href = gmailUrl;
       var box = document.getElementById('joined');
       if (box) box.hidden = false;
     });
