@@ -95,9 +95,9 @@
     <a class="brand" href="#top"><span class="mark">A</span>AEGIS</a>
     <div class="links">
       <a href="#guard">Guard</a>
-      <a href="#authentic">Authentic</a>
+      <a href="#authentic">Authentic beta</a>
       <a href="#how">How it works</a>
-      <a href="#pricing">Pricing</a>
+      <a href="#pricing">Planned pricing</a>
       <a href="#waitlist">Waitlist</a>
       <a href="https://github.com/Autshow/aegis" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
@@ -107,12 +107,12 @@
 <main id="top" class="wrap">
   <section class="hero" style="border:none">
     <div>
-      <div class="eyebrow">AI FIREWALL FOR COMPANIES</div>
-      <h1>Stop AI from leaking data. <span>Flag AI-generated media.</span></h1>
-      <p class="lead">Aegis sits between your AI agents and everything they touch — blocking prompt injection, redacting secrets, capping spend, and requiring human approval for risky actions. Plus an evidence-based scanner for synthetic images.</p>
+      <div class="eyebrow">OPEN-SOURCE AI AGENT FIREWALL</div>
+      <h1>Stop your AI agents from leaking data — <span>or going rogue.</span></h1>
+      <p class="lead">Aegis sits between your AI agents and everything they touch — blocking prompt injection, redacting secrets, capping spend, and requiring human approval for risky tool calls. Self-hosted in minutes, with a full audit trail.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/Autshow/aegis" target="_blank" rel="noopener">View on GitHub</a>
-        <a class="btn" href="#pricing">See pricing</a>
+        <a class="btn" href="#waitlist">Join early access</a>
         <a class="btn ghost" href="https://github.com/Autshow/aegis#quick-start" target="_blank" rel="noopener">Quick start →</a>
       </div>
       <div class="badges"><span>Open-source core</span><span>Self-host in 2 minutes</span><span>Zero dependencies</span></div>
@@ -166,15 +166,15 @@
 
   <section id="authentic">
     <div class="sec-head">
-      <h2>Aegis Authentic — AI-image evidence scanner</h2>
-      <p>No detector is 100% accurate. Aegis gives a risk level with reasons, drawn from multiple layers — never a single blind verdict.</p>
+      <h2>Aegis Authentic <span class="tag" style="vertical-align:middle">BETA</span></h2>
+      <p>A free bonus tool included with the core: it checks image metadata, provenance, and basic forensic signals and returns a risk score with the evidence behind it.</p>
     </div>
     <div class="grid3">
-      <div class="mini"><h4>Provenance</h4><p>C2PA hints, EXIF camera data, software tags, generator signatures and Stable Diffusion parameter blocks.</p></div>
-      <div class="mini"><h4>Forensics</h4><p>Dimensions common to generators, missing or unusual metadata, file-header mismatches, noise and compression signals.</p></div>
-      <div class="mini"><h4>Vision second opinion</h4><p>Optional drox vision-model review returns a probability and observed artifacts. If it's unavailable, the scan still works.</p></div>
+      <div class="mini"><h4>Provenance</h4><p>Checks EXIF camera data, software tags, C2PA hints, and generator signatures or Stable Diffusion parameter blocks.</p></div>
+      <div class="mini"><h4>Forensics</h4><p>Flags generator-style dimensions, missing metadata, file-header mismatches, and basic compression signals.</p></div>
+      <div class="mini"><h4>Optional vision check</h4><p>If your upstream has a vision model available, Aegis can add a model's second opinion. Without it, the local checks still run.</p></div>
     </div>
-    <p class="note"><strong>Honest disclaimer:</strong> AI-image detection is an arms race, and anime/stylized art is among the hardest cases. Treat Aegis as a risk flag with evidence — not proof. Every scan result carries this disclaimer.</p>
+    <p class="note"><strong>Honest limitation:</strong> this is a metadata and evidence checker, not a magic AI-image detector. Re-encoded images, screenshots, and stylized art often lose the signals it looks for and score low. Use it as one risk flag — not proof. The Guard firewall is the main product.</p>
   </section>
 
   <section id="how">
@@ -185,70 +185,75 @@
     <div style="max-width:780px">
       <div class="step"><div class="num">1</div><div><h4>Run <code>aegis init</code> and <code>aegis serve</code></h4><p>Creates config, a random agent token, and the audit database. Dashboard opens at <code>http://127.0.0.1:8790</code>.</p></div></div>
       <div class="step"><div class="num">2</div><div><h4>Route your agent through Aegis</h4><p>Change the base URL and use the agent token. Aegis forwards to drox or any OpenAI-compatible upstream with failover.</p></div></div>
-      <div class="step"><div class="num">3</div><div><h4>Watch, approve, scan</h4><p>Approve risky tool calls, review blocked injections and redactions, drag images into the scanner to check authenticity.</p></div></div>
+      <div class="step"><div class="num">3</div><div><h4>Watch and approve</h4><p>Approve risky tool calls, review blocked injections and redactions, and check suspects in the beta image scanner.</p></div></div>
     </div>
   </section>
 
   <section id="pricing">
     <div class="sec-head">
-      <h2>Pricing</h2>
-      <p>The core is free and open source. Paid tiers are for teams that want hosted, managed Aegis with billing and support.</p>
+      <h2>Planned pricing</h2>
+      <p>The self-hosted core is free and open source today. The paid tiers below are planned — not on sale yet, no checkout, and nothing is charged.</p>
     </div>
     <div class="pricing">
       <div class="price">
         <div class="name">COMMUNITY</div>
         <div class="amt">$0</div>
-        <ul><li>Full source, self-hosted</li><li>Guard + Authentic</li><li>Unlimited local scans</li><li>Community support</li></ul>
+        <ul><li>Full source, self-hosted</li><li>Guard + Authentic (beta)</li><li>Unlimited local scans</li><li>Community support</li></ul>
         <a class="btn" href="https://github.com/Autshow/aegis" target="_blank" rel="noopener">Get the code</a>
       </div>
       <div class="price featured">
-        <div class="name">TEAM · HOSTED</div>
+        <div class="name">TEAM · HOSTED · PLANNED</div>
         <div class="amt">$49<small>/month</small></div>
-        <ul><li>Hosted dashboard &amp; API</li><li>Up to 10 agents</li><li>Email support</li><li>Early access pricing</li></ul>
+        <ul><li>Hosted dashboard &amp; API</li><li>Up to 10 agents</li><li>Email support</li><li>Founding-customer pricing</li></ul>
         <a class="btn primary" href="#waitlist" data-plan="Team">Join Team waitlist</a>
       </div>
       <div class="price">
-        <div class="name">BUSINESS · HOSTED</div>
+        <div class="name">BUSINESS · HOSTED · PLANNED</div>
         <div class="amt">$199<small>/month</small></div>
         <ul><li>Unlimited agents</li><li>Higher limits &amp; retention</li><li>SSO &amp; audit export</li><li>Priority support</li></ul>
         <a class="btn" href="#waitlist" data-plan="Business">Join Business waitlist</a>
       </div>
       <div class="price">
-        <div class="name">PRO · SELF-HOSTED</div>
+        <div class="name">PRO · SELF-HOSTED · PLANNED</div>
         <div class="amt">$299<small>/year</small></div>
-        <ul><li>License key for one org</li><li>All Guard + Authentic features</li><li>Updates for 12 months</li><li>Commercial use</li></ul>
+        <ul><li>License key for one org</li><li>All Guard features</li><li>Updates for 12 months</li><li>Commercial use</li></ul>
         <a class="btn" href="#waitlist" data-plan="Pro self-hosted">Join Pro waitlist</a>
       </div>
     </div>
-    <p class="note">Hosted plans are opening soon — checkout is not live yet. Join the waitlist and we'll email you the moment your plan is ready.</p>
+    <p class="note">Planned pricing only — not on sale. Joining the waitlist costs nothing and creates no payment obligation. We'll email you before any paid plan opens.</p>
   </section>
 
   <section id="waitlist">
     <div class="waitlist">
       <div>
         <div class="eyebrow">EARLY ACCESS WAITLIST</div>
-        <h2>Get Aegis when hosted plans open</h2>
-        <p class="lead" style="font-size:16px;margin-top:14px">Leave your email and the plan you're interested in. No spam, no card needed — we'll only contact you when Aegis Team or Business is ready to onboard.</p>
+        <h2>Get notified when paid plans open</h2>
+        <p class="lead" style="font-size:16px;margin-top:14px">Leave your email and the plan you're interested in. No card, no charge, no spam — we'll contact you only when hosted Aegis is ready for onboarding.</p>
         <p class="note">Want to self-host today? <a href="https://github.com/Autshow/aegis" target="_blank" rel="noopener" style="color:var(--accent)">Get the free community code on GitHub</a>.</p>
       </div>
       <div>
-        <div id="joined" class="joined" hidden style="margin-bottom:14px">You're on the list — we'll email you when hosted plans are ready.</div>
+        <div id="joined" class="joined" hidden style="margin-bottom:14px">You're on the list — we'll email you when paid plans open.</div>
         <div id="waitlist-error" class="joined" hidden style="margin-bottom:14px;background:rgba(255,95,95,.1);border-color:rgba(255,95,95,.5);color:#ff9a9a"></div>
-        <form class="wait" id="waitForm" novalidate>
+        <form class="wait" id="waitForm" action="https://formsubmit.co/autoshow.agency@gmail.com" method="POST">
           <label>Work email
             <input type="email" id="wemail" name="email" required placeholder="you@company.com" autocomplete="email">
           </label>
           <label>Plan
             <select id="plan" name="plan">
-              <option value="Team">Team — $49/month (hosted)</option>
-              <option value="Business">Business — $199/month (hosted)</option>
-              <option value="Pro self-hosted">Pro — $299/year (self-hosted)</option>
+              <option value="Team">Team — $49/month (planned, hosted)</option>
+              <option value="Business">Business — $199/month (planned, hosted)</option>
+              <option value="Pro self-hosted">Pro — $299/year (planned, self-hosted)</option>
               <option value="Not sure">Not sure yet</option>
             </select>
           </label>
           <label>Anything we should know? (optional)
             <textarea id="wmsg" name="message" placeholder="Team size, use case, questions..."></textarea>
           </label>
+          <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off">
+          <input type="hidden" name="_subject" value="Aegis early-access waitlist signup">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" value="https://autshow.github.io/aegis/?waitlist=joined#waitlist">
           <button class="btn primary" id="waitSubmit" type="submit">Join the waitlist</button>
           <div class="note" style="margin-top:0">We'll only email you about Aegis access. No spam, cancel anytime.</div>
           <div class="note" style="margin-top:0">Prefer email? <a href="mailto:autoshow.agency@gmail.com?subject=Aegis%20waitlist" style="color:var(--accent)">autoshow.agency@gmail.com</a></div>
@@ -274,6 +279,9 @@
 
   var form = document.getElementById('waitForm');
   if (!form) return;
+  var local = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  if (!local) return; // public site submits the form to the waitlist inbox
+
   var joinedBox = document.getElementById('joined');
   var errorBox = document.getElementById('waitlist-error');
   var submitBtn = document.getElementById('waitSubmit');
@@ -292,39 +300,23 @@
       showError('Please enter a valid email address.');
       return;
     }
-    var endpoint = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
-      ? '/api/waitlist' : 'http://127.0.0.1:8790/api/waitlist';
     submitBtn.disabled = true;
     var oldLabel = submitBtn.textContent;
     submitBtn.textContent = 'Joining…';
-    var stored = false;
     try {
-      var controller = new AbortController();
-      var timer = setTimeout(function () { controller.abort(); }, 2500);
-      var res = await fetch(endpoint, {
+      var res = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email, plan: plan, message: message }),
-        signal: controller.signal,
       });
-      clearTimeout(timer);
-      if (res.ok) stored = true;
-    } catch (err) { stored = false; }
-    submitBtn.disabled = false;
-    submitBtn.textContent = oldLabel;
-    if (stored) {
-      if (joinedBox) { joinedBox.textContent = "You're on the list — we'll email you when hosted plans are ready."; joinedBox.hidden = false; }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (joinedBox) { joinedBox.textContent = "You're on the list — stored in the local Aegis database and visible in the dashboard."; joinedBox.hidden = false; }
       form.reset();
-      return;
-    }
-    var subject = 'Aegis waitlist — ' + plan;
-    var body = 'Email: ' + email + '\nPlan: ' + plan + (message ? '\nDetails: ' + message : '');
-    var gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=autoshow.agency@gmail.com&su=' +
-      encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-    window.open(gmail, '_blank', 'noopener');
-    if (joinedBox) {
-      joinedBox.textContent = "Gmail compose opened in a new tab — press Send to join the waitlist.";
-      joinedBox.hidden = false;
+    } catch (err) {
+      showError('Could not save signup: ' + err.message);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = oldLabel;
     }
   });
 })();
