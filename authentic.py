@@ -296,9 +296,11 @@ def analyze_image(
                     evidence.append({
                         "layer": "vision", "finding": reason.strip()[:180], "weight": 0,
                     })
-        except Exception as exc:
+        except Exception:
             evidence.append({
-                "layer": "vision", "finding": f"Vision model unavailable: {exc}"[:220],
+                "layer": "vision",
+                "finding": "AI vision check skipped — vision service unavailable",
+                "detail": "Local provenance and metadata checks were still applied.",
                 "weight": 0,
             })
 

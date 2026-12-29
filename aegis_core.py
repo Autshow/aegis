@@ -218,6 +218,16 @@ CREATE TABLE IF NOT EXISTS scans (
     model TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_scans_ts ON scans(ts);
+
+CREATE TABLE IF NOT EXISTS waitlist (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    plan TEXT,
+    message TEXT,
+    source TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_waitlist_ts ON waitlist(ts);
 """
 
 

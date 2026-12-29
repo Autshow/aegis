@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import hmac
+import io
 import json
 import os
 import re
@@ -41,6 +43,7 @@ from aegis_core import (
     record_audit,
     resolve_config_path,
     today_usage,
+    utcnow_iso,
     write_default_config,
 )
 from authentic import analyze_image, list_scans, scan_and_store, scan_stats
@@ -292,7 +295,60 @@ class AegisHandler(BaseHTTPRequestHandler):
             })
             return
 
+        if route in ("/site", "/landing"):
+            landing = os.path.join(BASE_DIR, "docs", "index.html")
+            try:
+                with open(landing, "rb") as fh:
+                    html = fh.read()
+            except OSError:
+                self._send_error_json(404, "not_found", "Landing page not installed")
+                return
+            self._send_bytes(200, html, "text/html; charset=utf-8")
+            return
+
+        if route == "/api/waitlist":
+            if not self._require_admin():
+                return
+            limit = _int_query(query, "limit", 200, 1, 1000)
+            conn = self._conn()
+            try:
+                rows = [dict(r) for r in conn.execute(
+                    "SELECT id, ts, email, plan, message, source FROM waitlist "
+                    "ORDER BY id DESC LIMIT ?", (limit,)).fetchall()]
+                total = int(conn.execute("SELECT COUNT(*) FROM waitlist").fetchone()[0])
+            finally:
+                conn.close()
+            self._send_json(200, {"total": total, "waitlist": rows})
+            return
+
+        if route == "/api/waitlist.csv":
+            if not self._require_admin():
+                return
+            conn = self._conn()
+            try:
+                rows = conn.execute(
+                    "SELECT id, ts, email, plan, message, source FROM waitlist ORDER BY id").fetchall()
+            finally:
+                conn.close()
+            buf = io.StringIO()
+            writer = csv.writer(buf)
+            writer.writerow(["id", "timestamp", "email", "plan", "message", "source"])
+            for row in rows:
+                writer.writerow([row["id"], row["ts"], row["email"], row["plan"] or "",
+                                 row["message"] or "", row["source"] or ""])
+            self._send_bytes(200, buf.getvalue().encode("utf-8"), "text/csv; charset=utf-8",
+                             {"Content-Disposition": 'attachment; filename="aegis-waitlist.csv"'})
+            return
+
         self._send_error_json(404, "not_found", f"No route for GET {parsed.path}")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     # -- POST --------------------------------------------------------------
 
@@ -308,6 +364,14 @@ class AegisHandler(BaseHTTPRequestHandler):
             return
         if route in ("/v1/scan", "/api/scan", "/scan"):
             self._handle_scan(cfg, query, limit)
+            return
+        if route == "/api/waitlist":
+            self._handle_waitlist_signup(limit)
+            return
+        if route == "/api/check":
+            if not self._require_admin():
+                return
+            self._handle_check(cfg, limit)
             return
         match = re.match(r"^/api/approvals/(\d+)/(decide|approve|deny)$", route)
         if match:
@@ -687,6 +751,83 @@ class AegisHandler(BaseHTTPRequestHandler):
         finally:
             conn.close()
         self._send_json(200, result)
+
+    def _handle_waitlist_signup(self, limit: int) -> None:
+        cors = {"Access-Control-Allow-Origin": "*"}
+        try:
+            payload = self._read_json(min(limit, 32 * 1024))
+        except BodyTooLarge:
+            self._send_json(413, err_body("body_too_large", "Request body is too large"), cors)
+            return
+        except Exception:
+            self._send_json(400, err_body("invalid_json", "Body must be valid JSON"), cors)
+            return
+        if not isinstance(payload, dict):
+            self._send_json(400, err_body("invalid_request", "Body must be a JSON object"), cors)
+            return
+        email = str(payload.get("email") or "").strip().lower()[:254]
+        plan = str(payload.get("plan") or "Not sure").strip()[:80]
+        message = str(payload.get("message") or "").strip()[:1500]
+        if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$", email):
+            self._send_json(400, err_body("invalid_email", "Please enter a valid email address"), cors)
+            return
+        conn = self._conn()
+        try:
+            existing = conn.execute("SELECT id FROM waitlist WHERE email=?", (email,)).fetchone()
+            now = utcnow_iso()
+            if existing:
+                conn.execute(
+                    "UPDATE waitlist SET ts=?, plan=?, message=? WHERE id=?",
+                    (now, plan, message, int(existing["id"])),
+                )
+                status = "updated"
+                entry_id = int(existing["id"])
+            else:
+                cur = conn.execute(
+                    "INSERT INTO waitlist (ts, email, plan, message, source) VALUES (?,?,?,?,?)",
+                    (now, email, plan, message, "website"),
+                )
+                status = "added"
+                entry_id = int(cur.lastrowid)
+            conn.commit()
+        finally:
+            conn.close()
+        self._send_json(200, {"ok": True, "status": status, "id": entry_id,
+                              "message": "You're on the list."}, cors)
+
+    def _handle_check(self, cfg: dict, limit: int) -> None:
+        try:
+            payload = self._read_json(min(limit, 64 * 1024))
+        except Exception:
+            self._send_error_json(400, "invalid_json", "Body must be valid JSON")
+            return
+        message = str((payload or {}).get("message") or "").strip()
+        if not message:
+            self._send_error_json(400, "invalid_request", "message is required")
+            return
+        agents = cfg.get("agents") or {}
+        if not agents:
+            self._send_error_json(400, "no_agents", "No agents configured")
+            return
+        agent_name, policy = next(iter(agents.items()))
+        test_payload = {
+            "model": str((payload or {}).get("model") or "auto"),
+            "messages": [{"role": "user", "content": message}],
+            "stream": False,
+        }
+        prepared = prepare_request(test_payload, policy or {}, agent_name)
+        blocked = prepared.get("blocked")
+        sanitized = (prepared.get("payload") or {}).get("messages") or []
+        clean_preview = ""
+        if sanitized and isinstance(sanitized[-1], dict):
+            clean_preview = str(sanitized[-1].get("content") or "")[:400]
+        self._send_json(200, {
+            "status": "blocked" if blocked else "allowed",
+            "agent": agent_name,
+            "reasons": prepared.get("reasons") or {},
+            "blocked": blocked,
+            "preview": clean_preview,
+        })
 
     def _handle_decide(self, approval_id: int, action: str, limit: int) -> None:
         if not self._require_admin():

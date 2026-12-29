@@ -232,10 +232,11 @@
         <p class="note">Want to self-host today? <a href="https://github.com/Autshow/aegis" target="_blank" rel="noopener" style="color:var(--accent)">Get the free community code on GitHub</a>.</p>
       </div>
       <div>
-        <div id="joined" class="joined" hidden style="margin-bottom:14px">You're on the list — check your inbox for a confirmation email from FormSubmit.</div>
-        <form class="wait" action="https://formsubmit.co/autoshow.agency@gmail.com" method="POST">
+        <div id="joined" class="joined" hidden style="margin-bottom:14px">You're on the list — we'll email you when hosted plans are ready.</div>
+        <div id="waitlist-error" class="joined" hidden style="margin-bottom:14px;background:rgba(255,95,95,.1);border-color:rgba(255,95,95,.5);color:#ff9a9a"></div>
+        <form class="wait" id="waitForm" novalidate>
           <label>Work email
-            <input type="email" name="email" required placeholder="you@company.com" autocomplete="email">
+            <input type="email" id="wemail" name="email" required placeholder="you@company.com" autocomplete="email">
           </label>
           <label>Plan
             <select id="plan" name="plan">
@@ -246,15 +247,11 @@
             </select>
           </label>
           <label>Anything we should know? (optional)
-            <textarea name="message" placeholder="Team size, use case, questions..."></textarea>
+            <textarea id="wmsg" name="message" placeholder="Team size, use case, questions..."></textarea>
           </label>
-          <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off">
-          <input type="hidden" name="_subject" value="Aegis waitlist signup">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
-          <input type="hidden" name="_next" value="https://autshow.github.io/aegis/?waitlist=joined#waitlist">
-          <button class="btn primary" type="submit">Join the waitlist</button>
-          <div class="note" style="margin-top:0">We use FormSubmit to deliver this form to our inbox. Unsubscribe anytime.</div>
+          <button class="btn primary" id="waitSubmit" type="submit">Join the waitlist</button>
+          <div class="note" style="margin-top:0">We'll only email you about Aegis access. No spam, cancel anytime.</div>
+          <div class="note" style="margin-top:0">Prefer email? <a href="mailto:autoshow.agency@gmail.com?subject=Aegis%20waitlist" style="color:var(--accent)">autoshow.agency@gmail.com</a></div>
         </form>
       </div>
     </div>
@@ -273,6 +270,62 @@
       var sel = document.getElementById('plan');
       if (sel && a.dataset.plan) sel.value = a.dataset.plan;
     });
+  });
+
+  var form = document.getElementById('waitForm');
+  if (!form) return;
+  var joinedBox = document.getElementById('joined');
+  var errorBox = document.getElementById('waitlist-error');
+  var submitBtn = document.getElementById('waitSubmit');
+
+  function showError(msg) {
+    if (errorBox) { errorBox.textContent = msg; errorBox.hidden = false; }
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (errorBox) errorBox.hidden = true;
+    var email = (document.getElementById('wemail').value || '').trim();
+    var plan = (document.getElementById('plan').value || 'Team').trim();
+    var message = (document.getElementById('wmsg').value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) {
+      showError('Please enter a valid email address.');
+      return;
+    }
+    var endpoint = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
+      ? '/api/waitlist' : 'http://127.0.0.1:8790/api/waitlist';
+    submitBtn.disabled = true;
+    var oldLabel = submitBtn.textContent;
+    submitBtn.textContent = 'Joining…';
+    var stored = false;
+    try {
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 2500);
+      var res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, plan: plan, message: message }),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (res.ok) stored = true;
+    } catch (err) { stored = false; }
+    submitBtn.disabled = false;
+    submitBtn.textContent = oldLabel;
+    if (stored) {
+      if (joinedBox) { joinedBox.textContent = "You're on the list — we'll email you when hosted plans are ready."; joinedBox.hidden = false; }
+      form.reset();
+      return;
+    }
+    var subject = 'Aegis waitlist — ' + plan;
+    var body = 'Email: ' + email + '\nPlan: ' + plan + (message ? '\nDetails: ' + message : '');
+    var gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=autoshow.agency@gmail.com&su=' +
+      encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    window.open(gmail, '_blank', 'noopener');
+    if (joinedBox) {
+      joinedBox.textContent = "Gmail compose opened in a new tab — press Send to join the waitlist.";
+      joinedBox.hidden = false;
+    }
   });
 })();
 </script>
