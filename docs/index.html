@@ -234,7 +234,7 @@
       <div>
         <div id="joined" class="joined" hidden style="margin-bottom:14px">You're on the list — we'll email you when paid plans open.</div>
         <div id="waitlist-error" class="joined" hidden style="margin-bottom:14px;background:rgba(255,95,95,.1);border-color:rgba(255,95,95,.5);color:#ff9a9a"></div>
-        <form class="wait" id="waitForm" action="https://formsubmit.co/autoshow.agency@gmail.com" method="POST">
+        <form class="wait" id="waitForm">
           <label>Work email
             <input type="email" id="wemail" name="email" required placeholder="you@company.com" autocomplete="email">
           </label>
@@ -249,11 +249,6 @@
           <label>Anything we should know? (optional)
             <textarea id="wmsg" name="message" placeholder="Team size, use case, questions..."></textarea>
           </label>
-          <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off">
-          <input type="hidden" name="_subject" value="Aegis early-access waitlist signup">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
-          <input type="hidden" name="_next" value="https://autshow.github.io/aegis/?waitlist=joined#waitlist">
           <button class="btn primary" id="waitSubmit" type="submit">Join the waitlist</button>
           <div class="note" style="margin-top:0">We'll only email you about Aegis access. No spam, cancel anytime.</div>
           <div class="note" style="margin-top:0">Prefer email? <a href="mailto:autoshow.agency@gmail.com?subject=Aegis%20waitlist" style="color:var(--accent)">autoshow.agency@gmail.com</a></div>
@@ -265,11 +260,6 @@
 
 <script>
 (function(){
-  var params = new URLSearchParams(location.search);
-  if (params.get('waitlist') === 'joined') {
-    var box = document.getElementById('joined');
-    if (box) box.hidden = false;
-  }
   document.querySelectorAll('[data-plan]').forEach(function(a){
     a.addEventListener('click', function(){
       var sel = document.getElementById('plan');
@@ -279,20 +269,22 @@
 
   var form = document.getElementById('waitForm');
   if (!form) return;
-  var local = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
-  if (!local) return; // public site submits the form to the waitlist inbox
-
+  var isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  var endpoint = isLocal ? '/api/waitlist' : 'https://aegis-waitlist.cadence-api.workers.dev/api/waitlist';
   var joinedBox = document.getElementById('joined');
   var errorBox = document.getElementById('waitlist-error');
   var submitBtn = document.getElementById('waitSubmit');
 
   function showError(msg) {
-    if (errorBox) { errorBox.textContent = msg; errorBox.hidden = false; }
+    if (!errorBox) return;
+    errorBox.textContent = msg;
+    errorBox.hidden = false;
   }
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     if (errorBox) errorBox.hidden = true;
+    if (joinedBox) joinedBox.hidden = true;
     var email = (document.getElementById('wemail').value || '').trim();
     var plan = (document.getElementById('plan').value || 'Team').trim();
     var message = (document.getElementById('wmsg').value || '').trim();
@@ -304,16 +296,21 @@
     var oldLabel = submitBtn.textContent;
     submitBtn.textContent = 'Joining…';
     try {
-      var res = await fetch('/api/waitlist', {
+      var res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email, plan: plan, message: message }),
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      if (joinedBox) { joinedBox.textContent = "You're on the list — stored in the local Aegis database and visible in the dashboard."; joinedBox.hidden = false; }
+      var data = null;
+      try { data = await res.json(); } catch (err) {}
+      if (!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
+      if (joinedBox) {
+        joinedBox.textContent = "You're on the list — we'll email you when paid plans open.";
+        joinedBox.hidden = false;
+      }
       form.reset();
     } catch (err) {
-      showError('Could not save signup: ' + err.message);
+      showError('Could not save your signup: ' + err.message + '. Please try again or email autoshow.agency@gmail.com.');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = oldLabel;
