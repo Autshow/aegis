@@ -73,6 +73,16 @@
   .price .btn{justify-content:center;width:100%}
   .note{font-size:13px;color:var(--muted);margin-top:18px;line-height:1.6}
   .note strong{color:var(--warn);font-weight:600}
+  .waitlist{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  form.wait{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:grid;gap:14px}
+  form.wait label{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:600}
+  form.wait input,form.wait select,form.wait textarea{width:100%;background:#080d13;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);font:inherit;font-size:14px}
+  form.wait textarea{min-height:84px;resize:vertical}
+  form.wait input:focus,form.wait select:focus,form.wait textarea:focus{outline:none;border-color:var(--accent)}
+  form.wait button{justify-content:center;width:100%}
+  .joined{background:rgba(56,224,165,.1);border:1px solid rgba(56,224,165,.5);color:var(--accent);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600}
+  @media(max-width:760px){.waitlist{grid-template-columns:1fr}}
+  .honey{display:none!important}
   footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   footer a:hover{color:var(--text)}
   @media(max-width:900px){.hero{grid-template-columns:1fr;padding:60px 0 40px}.two{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}.pricing{grid-template-columns:1fr 1fr}.links{display:none}}
@@ -88,6 +98,7 @@
       <a href="#authentic">Authentic</a>
       <a href="#how">How it works</a>
       <a href="#pricing">Pricing</a>
+      <a href="#waitlist">Waitlist</a>
       <a href="https://github.com/Autshow/aegis" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </nav>
@@ -194,24 +205,77 @@
         <div class="name">TEAM · HOSTED</div>
         <div class="amt">$49<small>/month</small></div>
         <ul><li>Hosted dashboard &amp; API</li><li>Up to 10 agents</li><li>Email support</li><li>Early access pricing</li></ul>
-        <a class="btn primary" href="https://github.com/Autshow/aegis/issues/new?title=Aegis%20Team%20early%20access" target="_blank" rel="noopener">Request early access</a>
+        <a class="btn primary" href="#waitlist" data-plan="Team">Join Team waitlist</a>
       </div>
       <div class="price">
         <div class="name">BUSINESS · HOSTED</div>
         <div class="amt">$199<small>/month</small></div>
         <ul><li>Unlimited agents</li><li>Higher limits &amp; retention</li><li>SSO &amp; audit export</li><li>Priority support</li></ul>
-        <a class="btn" href="https://github.com/Autshow/aegis/issues/new?title=Aegis%20Business%20early%20access" target="_blank" rel="noopener">Request early access</a>
+        <a class="btn" href="#waitlist" data-plan="Business">Join Business waitlist</a>
       </div>
       <div class="price">
         <div class="name">PRO · SELF-HOSTED</div>
         <div class="amt">$299<small>/year</small></div>
         <ul><li>License key for one org</li><li>All Guard + Authentic features</li><li>Updates for 12 months</li><li>Commercial use</li></ul>
-        <a class="btn" href="https://github.com/Autshow/aegis/issues/new?title=Aegis%20Pro%20self-hosted%20license" target="_blank" rel="noopener">Request a license</a>
+        <a class="btn" href="#waitlist" data-plan="Pro self-hosted">Join Pro waitlist</a>
       </div>
     </div>
-    <p class="note">Hosted plans are opening soon — checkout is not live yet. Early-access requests go straight to the GitHub issue tracker.</p>
+    <p class="note">Hosted plans are opening soon — checkout is not live yet. Join the waitlist and we'll email you the moment your plan is ready.</p>
+  </section>
+
+  <section id="waitlist">
+    <div class="waitlist">
+      <div>
+        <div class="eyebrow">EARLY ACCESS WAITLIST</div>
+        <h2>Get Aegis when hosted plans open</h2>
+        <p class="lead" style="font-size:16px;margin-top:14px">Leave your email and the plan you're interested in. No spam, no card needed — we'll only contact you when Aegis Team or Business is ready to onboard.</p>
+        <p class="note">Want to self-host today? <a href="https://github.com/Autshow/aegis" target="_blank" rel="noopener" style="color:var(--accent)">Get the free community code on GitHub</a>.</p>
+      </div>
+      <div>
+        <div id="joined" class="joined" hidden style="margin-bottom:14px">You're on the list — check your inbox for a confirmation email from FormSubmit.</div>
+        <form class="wait" action="https://formsubmit.co/autoshow.agency@gmail.com" method="POST">
+          <label>Work email
+            <input type="email" name="email" required placeholder="you@company.com" autocomplete="email">
+          </label>
+          <label>Plan
+            <select id="plan" name="plan">
+              <option value="Team">Team — $49/month (hosted)</option>
+              <option value="Business">Business — $199/month (hosted)</option>
+              <option value="Pro self-hosted">Pro — $299/year (self-hosted)</option>
+              <option value="Not sure">Not sure yet</option>
+            </select>
+          </label>
+          <label>Anything we should know? (optional)
+            <textarea name="message" placeholder="Team size, use case, questions..."></textarea>
+          </label>
+          <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off">
+          <input type="hidden" name="_subject" value="Aegis waitlist signup">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" value="https://autshow.github.io/aegis/?waitlist=joined#waitlist">
+          <button class="btn primary" type="submit">Join the waitlist</button>
+          <div class="note" style="margin-top:0">We use FormSubmit to deliver this form to our inbox. Unsubscribe anytime.</div>
+        </form>
+      </div>
+    </div>
   </section>
 </main>
+
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  if (params.get('waitlist') === 'joined') {
+    var box = document.getElementById('joined');
+    if (box) box.hidden = false;
+  }
+  document.querySelectorAll('[data-plan]').forEach(function(a){
+    a.addEventListener('click', function(){
+      var sel = document.getElementById('plan');
+      if (sel && a.dataset.plan) sel.value = a.dataset.plan;
+    });
+  });
+})();
+</script>
 
 <footer class="wrap">
   <div>© 2026 Aegis · Built by <a href="https://github.com/Autshow" target="_blank" rel="noopener">Autshow</a></div>
