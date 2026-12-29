@@ -232,10 +232,10 @@
         <p class="note">Want to self-host today? <a href="https://github.com/Autshow/aegis" target="_blank" rel="noopener" style="color:var(--accent)">Get the free community code on GitHub</a>.</p>
       </div>
       <div>
-        <div id="joined" class="joined" hidden style="margin-bottom:14px">You're on the list — check your inbox for a confirmation email from FormSubmit.</div>
-        <form class="wait" action="https://formsubmit.co/autoshow.agency@gmail.com" method="POST">
+        <div id="joined" class="joined" hidden style="margin-bottom:14px">Almost there — your email app should open with the message ready. Press send and we'll add you to the list.</div>
+        <form id="waitForm" class="wait">
           <label>Work email
-            <input type="email" name="email" required placeholder="you@company.com" autocomplete="email">
+            <input id="wemail" type="email" name="email" required placeholder="you@company.com" autocomplete="email">
           </label>
           <label>Plan
             <select id="plan" name="plan">
@@ -246,15 +246,10 @@
             </select>
           </label>
           <label>Anything we should know? (optional)
-            <textarea name="message" placeholder="Team size, use case, questions..."></textarea>
+            <textarea id="wmsg" name="message" placeholder="Team size, use case, questions..."></textarea>
           </label>
-          <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off">
-          <input type="hidden" name="_subject" value="Aegis waitlist signup">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
-          <input type="hidden" name="_next" value="https://autshow.github.io/aegis/?waitlist=joined#waitlist">
-          <button class="btn primary" type="submit">Join the waitlist</button>
-          <div class="note" style="margin-top:0">We use FormSubmit to deliver this form to our inbox. Unsubscribe anytime.</div>
+          <button class="btn primary" type="submit">Email us to join the waitlist</button>
+          <div class="note" style="margin-top:0">Opens your email app with a pre-filled message to <a href="mailto:autoshow.agency@gmail.com" style="color:var(--accent)">autoshow.agency@gmail.com</a>. No accounts, no tracking.</div>
         </form>
       </div>
     </div>
@@ -274,6 +269,22 @@
       if (sel && a.dataset.plan) sel.value = a.dataset.plan;
     });
   });
+  var form = document.getElementById('waitForm');
+  if (form) {
+    form.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var email = (document.getElementById('wemail').value || '').trim();
+      var plan = document.getElementById('plan').value || 'Not sure';
+      var msg = (document.getElementById('wmsg').value || '').trim();
+      if (!email) return;
+      var subject = 'Aegis waitlist — ' + plan;
+      var body = 'Email: ' + email + '\nPlan: ' + plan + (msg ? '\n\n' + msg : '');
+      window.location.href = 'mailto:autoshow.agency@gmail.com?subject=' +
+        encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      var box = document.getElementById('joined');
+      if (box) box.hidden = false;
+    });
+  }
 })();
 </script>
 
