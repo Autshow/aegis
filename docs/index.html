@@ -96,6 +96,7 @@
     <div class="links">
       <a href="#guard">Guard</a>
       <a href="#authentic">Authentic beta</a>
+      <a href="#web-guard">Web Guard beta</a>
       <a href="#how">How it works</a>
       <a href="#pricing">Planned pricing</a>
       <a href="#waitlist">Waitlist</a>
@@ -175,6 +176,28 @@
       <div class="mini"><h4>Optional vision check</h4><p>If your upstream has a vision model available, Aegis can add a model's second opinion. Without it, the local checks still run.</p></div>
     </div>
     <p class="note"><strong>Honest limitation:</strong> this is a metadata and evidence checker, not a magic AI-image detector. Re-encoded images, screenshots, and stylized art often lose the signals it looks for and score low. Use it as one risk flag — not proof. The Guard firewall is the main product.</p>
+  </section>
+
+  <section id="web-guard">
+    <div class="sec-head">
+      <h2>Aegis Web Guard <span class="tag" style="vertical-align:middle">BETA</span></h2>
+      <p>A browser extension for ChatGPT and Claude web chats. It scans messages in the page, warns you before sending high-risk content, and sends activity to your owner dashboard.</p>
+    </div>
+    <div class="two">
+      <div class="mini">
+        <h4>What it watches</h4>
+        <p>Flags prompt-injection phrases, API keys, passwords, SSNs, card numbers, emails, and phone numbers in prompts and replies on chatgpt.com and claude.ai. High-risk sends trigger a confirm warning.</p>
+      </div>
+      <div class="mini">
+        <h4>Honest limits</h4>
+        <p>Beta browser extension, currently for ChatGPT and Claude web only. It logs and warns — it is not a full blocker, and websites can change their layout and break detectors.</p>
+      </div>
+    </div>
+    <div class="cta" style="margin-top:22px">
+      <a class="btn primary" href="aegis-web-guard.zip" download>Download Web Guard (zip)</a>
+      <a class="btn" href="https://aegis-waitlist.cadence-api.workers.dev/admin" target="_blank" rel="noopener">Owner dashboard</a>
+      <a class="btn" href="https://github.com/Autshow/aegis/tree/main/extension" target="_blank" rel="noopener">Install notes</a>
+    </div>
   </section>
 
   <section id="how">

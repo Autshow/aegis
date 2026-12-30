@@ -1,0 +1,9 @@
+name = "aegis-waitlist"
+main = "src/index.js"
+compatibility_date = "2026-12-29"
+workers_dev = true
+
+[[d1_databases]]
+binding = "aegis_waitlist"
+database_name = "aegis-waitlist"
+database_id = "1871ad47-fbf3-4baa-86d0-7929ff746afd"

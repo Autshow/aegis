@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Aegis Web Guard",
+  "version": "0.1.0",
+  "description": "Logs and flags sensitive or risky prompts on ChatGPT and Claude for your Aegis dashboard.",
+  "permissions": [],
+  "host_permissions": [
+    "https://aegis-waitlist.cadence-api.workers.dev/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "web-guard@autshow.github.io",
+      "strict_min_version": "121.0"
+    }
+  }
+}
